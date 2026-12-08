@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MJ Tracker" />
+  <title>Control Mounjaro — Peso, Dosis y Plumas</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+      padding-bottom: max(20px, env(safe-area-inset-bottom));
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+    button:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: var(--danger-bg);
+    }
+    .btn-danger:hover { background: #fee2e2; }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 17px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-good { background: var(--success-bg); color: var(--success); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 360px;
+    }
+
+    canvas#weightChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 10;
+      min-width: 185px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 880px) {
+      .two-col { grid-template-columns: 1fr; }
+      .chart-wrap { height: 310px; }
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input, select {
+      font-family: inherit;
+      font-size: 16px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
+    }
+
+    .form-error {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      display: none;
+      margin-top: 10px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .pen-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pen-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--surface-alt);
+    }
+
+    .pen-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pen-name {
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.warn { background: #d97706; }
+    .progress-fill.full { background: #dc2626; }
+
+    .pen-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .pen-meta strong { color: var(--text); }
+
+    .new-pen-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+
+    tbody tr:hover { background: #f8fafc; }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .delta-neg { color: var(--success); font-weight: 600; }
+    .delta-pos { color: var(--danger); font-weight: 600; }
+    .delta-zero { color: var(--text-muted); }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .checkbox-row input { width: auto; }
+
+    .footer-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Control de Mounjaro (MJ)</h1>
+        <p>Datos guardados únicamente en este dispositivo (localStorage) · Sin servidor</p>
+      </div>
+      <div class="header-actions">
+        <button id="btnImportJson" class="btn-primary" title="Carga tus registros desde un archivo JSON">Importar JSON</button>
+        <input type="file" id="fileImport" accept=".json,application/json" style="display:none" />
+        <button id="btnExportJson" title="Descarga una copia de seguridad en JSON">Exportar JSON</button>
+        <button id="btnExportCsv" title="Exporta el historial a CSV">Exportar CSV</button>
+        <button id="btnReset" class="btn-danger" title="Borra todos los datos locales de este dispositivo">Vaciar datos</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Evolución del peso por fecha y dosis</h2>
+        <div class="chart-legend" id="chartLegend"></div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="weightChart"></canvas>
+        <div class="tooltip" id="chartTooltip"></div>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="formTitle">Registrar nueva inyección</h2>
+          <button id="btnCancelEdit" class="btn-sm" style="display:none">Cancelar edición</button>
+        </div>
+        <form id="injectionForm" novalidate>
+          <input type="hidden" id="editId" value="" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="inputOrder">N.º de orden</label>
+              <input type="number" id="inputOrder" min="1" step="1" required />
+            </div>
+            <div class="form-group">
+              <label for="inputDate">Fecha</label>
+              <input type="date" id="inputDate" required />
+            </div>
+            <div class="form-group">
+              <label for="inputWeight">Peso (kg)</label>
+              <input type="number" id="inputWeight" min="30" max="250" step="0.1" inputmode="decimal" placeholder="Ej. 87.5" required />
+            </div>
+            <div class="form-group">
+              <label for="inputDose">Dosis (mg)</label>
+              <select id="inputDose" required>
+                <option value="2.5">2,5 mg</option>
+                <option value="5.0">5,0 mg</option>
+                <option value="7.5">7,5 mg</option>
+                <option value="10.0">10,0 mg</option>
+                <option value="12.5">12,5 mg</option>
+                <option value="15.0">15,0 mg</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="inputPen">Pluma utilizada</label>
+              <select id="inputPen" required></select>
+            </div>
+            <div class="form-group full">
+              <label for="inputNote">Nota opcional</label>
+              <input type="text" id="inputNote" placeholder="Ej. Dosis dorada, cambio de pluma..." />
+            </div>
+            <div class="form-group full">
+              <label class="checkbox-row">
+                <input type="checkbox" id="inputGolden" />
+                <span>Dosis extra / remanente ("dosis dorada", no descuenta del nominal de la pluma)</span>
+              </label>
+            </div>
+          </div>
+          <div id="formError" class="form-error"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" id="btnSubmit">Guardar inyección</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Control de plumas y remanente</h2>
+        </div>
+        <div class="pen-list" id="penList"></div>
+        <div class="new-pen-box">
+          <div class="form-group" style="flex:1; min-width:130px;">
+            <label for="newPenName">Nombre de nueva pluma</label>
+            <input type="text" id="newPenName" placeholder="Ej. Pluma #2 (10 mg)" />
+          </div>
+          <div class="form-group" style="width:125px;">
+            <label for="newPenCapacity">Capacidad (mg)</label>
+            <input type="number" id="newPenCapacity" min="5" max="100" step="2.5" value="40" />
+          </div>
+          <button type="button" id="btnAddPen" class="btn-primary">Añadir pluma</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Historial de inyecciones</h2>
+        <span class="kpi-sub" id="tableCount"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Orden</th>
+              <th>Fecha</th>
+              <th>Dosis</th>
+              <th class="num">Peso (kg)</th>
+              <th class="num">Δ Semanal</th>
+              <th class="num">Δ Acumulado</th>
+              <th>Pluma</th>
+              <th>Nota</th>
+              <th class="num">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      Aplicación 100 % privada: tus datos nunca salen de tu dispositivo. Usa «Exportar JSON» para hacer copias de seguridad o pasar datos entre dispositivos.
+    </p>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "mounjaro_tracker_v1";
+
+      const DOSE_STYLES = {
+        "2.5":  { bg: "rgba(59, 130, 246, 0.13)",  badgeBg: "#dbeafe", badgeText: "#1e40af", label: "2,5 mg" },
+        "5.0":  { bg: "rgba(16, 185, 129, 0.15)",  badgeBg: "#d1fae5", badgeText: "#065f46", label: "5,0 mg" },
+        "7.5":  { bg: "rgba(245, 158, 11, 0.16)",  badgeBg: "#fef3c7", badgeText: "#92400e", label: "7,5 mg" },
+        "10.0": { bg: "rgba(239, 68, 68, 0.14)",   badgeBg: "#fee2e2", badgeText: "#991b1b", label: "10,0 mg" },
+        "12.5": { bg: "rgba(139, 92, 246, 0.15)",  badgeBg: "#ede9fe", badgeText: "#5b21b6", label: "12,5 mg" },
+        "15.0": { bg: "rgba(236, 72, 153, 0.14)",  badgeBg: "#fce7f3", badgeText: "#9d174d", label: "15,0 mg" }
+      };
+
+      const toTenths = (v) => Math.round(Number(v) * 10);
+      const fromTenths = (t) => t / 10;
+      const fmtNum = (n, decimals = 1) => Number(n).toFixed(decimals).replace(".", ",");
+
+      const EMPTY_STATE = {
+        pens: [
+          { id: "pen-1", name: "Pluma #1 (40 mg)", capacityTenths: 400 }
+        ],
+        injections: []
+      };
+
+      let state = loadState();
+      let plottedPoints = [];
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return clone(EMPTY_STATE);
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.pens) || !Array.isArray(parsed.injections)) {
+            return clone(EMPTY_STATE);
+          }
+          return parsed;
+        } catch (e) {
+          return clone(EMPTY_STATE);
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function getSortedInjections() {
+        return [...state.injections].sort((a, b) => {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return a.order - b.order;
+        });
+      }
+
+      function parseISODate(iso) {
+        const [y, m, d] = iso.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function formatDateES(iso) {
+        const d = parseISODate(iso);
+        return d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
+      }
+
+      function formatDateShort(iso) {
+        const d = parseISODate(iso);
+        return d.toLocaleDateString("es-ES", { day: "2-digit", month: "short" });
+      }
+
+      function addDaysISO(iso, days) {
+        const d = parseISODate(iso);
+        d.setDate(d.getDate() + days);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function daysBetween(isoA, isoB) {
+        const ms = parseISODate(isoB) - parseISODate(isoA);
+        return Math.round(ms / 86400000);
+      }
+
+      function doseKey(doseTenths) {
+        return fromTenths(doseTenths).toFixed(1);
+      }
+
+      function getPenStats(pen) {
+        const injs = getSortedInjections().filter((i) => i.penId === pen.id);
+        let nominalUsedTenths = 0;
+        let goldenUsedTenths = 0;
+        for (const inj of injs) {
+          if (inj.golden) goldenUsedTenths += inj.doseTenths;
+          else nominalUsedTenths += inj.doseTenths;
+        }
+        const remainingTenths = pen.capacityTenths - nominalUsedTenths;
+        const firstDate = injs.length ? injs[0].date : null;
+        const lastDate = injs.length ? injs[injs.length - 1].date : null;
+        const todayISO = new Date().toISOString().slice(0, 10);
+        const daysOpen = firstDate ? daysBetween(firstDate, todayISO) : 0;
+        return { injs, nominalUsedTenths, goldenUsedTenths, remainingTenths, firstDate, lastDate, daysOpen };
+      }
+
+      function renderKPIs() {
+        const sorted = getSortedInjections();
+        const kpiGrid = document.getElementById("kpiGrid");
+        if (!sorted.length) {
+          kpiGrid.innerHTML = `
+            <div class="kpi-card" style="grid-column: 1 / -1;">
+              <div class="kpi-label">Sin registros todavía</div>
+              <div class="kpi-value" style="font-size:1.1rem;">Pulsa «Importar JSON» arriba para cargar tu historial o añade tu primera inyección abajo.</div>
+            </div>`;
+          return;
+        }
+
+        const first = sorted[0];
+        const last = sorted[sorted.length - 1];
+        const totalDeltaTenths = last.weightTenths - first.weightTenths;
+        const pct = (totalDeltaTenths / first.weightTenths) * 100;
+        const weeks = Math.max(1, daysBetween(first.date, last.date) / 7);
+        const weeklyRate = fromTenths(totalDeltaTenths) / weeks;
+
+        const activePen = state.pens.find((p) => p.id === last.penId) || state.pens[state.pens.length - 1];
+        const penStats = getPenStats(activePen);
+        const currentDoseTenths = last.doseTenths;
+        const dosesLeft = penStats.remainingTenths > 0 ? Math.floor(penStats.remainingTenths / currentDoseTenths) : 0;
+        const lastCoveredDate = dosesLeft > 0 ? addDaysISO(last.date, dosesLeft * 7) : last.date;
+        const nextPenDate = addDaysISO(lastCoveredDate, 7);
+
+        const deltaBadgeClass = totalDeltaTenths <= 0 ? "badge-good" : "badge-danger";
+        const sign = totalDeltaTenths > 0 ? "+" : "";
+
+        kpiGrid.innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">Peso actual (${formatDateShort(last.date)})</div>
+            <div class="kpi-value">${fmtNum(fromTenths(last.weightTenths))} kg</div>
+            <div class="kpi-sub">
+              <span class="badge ${deltaBadgeClass}">${sign}${fmtNum(fromTenths(totalDeltaTenths))} kg (${sign}${fmtNum(pct)} %)</span>
+              desde ${fmtNum(fromTenths(first.weightTenths))} kg
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Ritmo medio semanal</div>
+            <div class="kpi-value">${weeklyRate > 0 ? "+" : ""}${fmtNum(weeklyRate, 2)} kg/sem</div>
+            <div class="kpi-sub">${sorted.length} inyecciones · dosis vigente: <strong>${fmtNum(fromTenths(currentDoseTenths))} mg</strong></div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Remanente (${escapeHtml(activePen.name)})</div>
+            <div class="kpi-value">${fmtNum(fromTenths(Math.max(0, penStats.remainingTenths)))} mg</div>
+            <div class="kpi-sub">
+              Consumidos ${fmtNum(fromTenths(penStats.nominalUsedTenths))} / ${fmtNum(fromTenths(activePen.capacityTenths))} mg
+              · <strong>${dosesLeft} dosis</strong> de ${fmtNum(fromTenths(currentDoseTenths))} mg
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Estreno siguiente pluma</div>
+            <div class="kpi-value">${formatDateShort(nextPenDate)}</div>
+            <div class="kpi-sub">
+              ${dosesLeft > 0 ? `Última dosis actual: ${formatDateES(lastCoveredDate)}` : "Pluma actual agotada"}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPens() {
+        const sorted = getSortedInjections();
+        const currentDoseTenths = sorted.length ? sorted[sorted.length - 1].doseTenths : 50;
+        const lastDate = sorted.length ? sorted[sorted.length - 1].date : new Date().toISOString().slice(0, 10);
+        const container = document.getElementById("penList");
+
+        container.innerHTML = state.pens.map((pen) => {
+          const st = getPenStats(pen);
+          const pctUsed = Math.min(100, Math.max(0, (st.nominalUsedTenths / pen.capacityTenths) * 100));
+          const rem = Math.max(0, st.remainingTenths);
+          const dosesLeft = Math.floor(rem / currentDoseTenths);
+          let fillClass = "";
+          if (pctUsed >= 100) fillClass = "full";
+          else if (pctUsed >= 75) fillClass = "warn";
+
+          const openBadge = st.firstDate
+            ? (st.daysOpen > 30
+                ? `<span class="badge badge-warn">${st.daysOpen} días abierta (&gt;30 d)</span>`
+                : `<span class="badge badge-good">${st.daysOpen} días abierta</span>`)
+            : `<span class="badge">Sin estrenar</span>`;
+
+          const lastCovered = dosesLeft > 0 && st.lastDate ? formatDateES(addDaysISO(lastDate, dosesLeft * 7)) : "—";
+
+          return `
+            <div class="pen-card">
+              <div class="pen-top">
+                <span class="pen-name">${escapeHtml(pen.name)}</span>
+                ${openBadge}
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill ${fillClass}" style="width:${pctUsed.toFixed(1)}%"></div>
+              </div>
+              <div class="pen-meta">
+                <div>Nominal usado: <strong>${fmtNum(fromTenths(st.nominalUsedTenths))} / ${fmtNum(fromTenths(pen.capacityTenths))} mg</strong></div>
+                <div>Restante: <strong>${fmtNum(fromTenths(rem))} mg</strong></div>
+                <div>Dosis restantes (${fmtNum(fromTenths(currentDoseTenths))} mg): <strong>${dosesLeft}</strong></div>
+                <div>Cubre hasta: <strong>${lastCovered}</strong></div>
+                ${st.goldenUsedTenths > 0 ? `<div style="grid-column:1/-1">Remanente extra usado ("dorada"): <strong>${fmtNum(fromTenths(st.goldenUsedTenths))} mg</strong></div>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const selectPen = document.getElementById("inputPen");
+        const prevVal = selectPen.value;
+        selectPen.innerHTML = state.pens.map((p) => {
+          const st = getPenStats(p);
+          const rem = Math.max(0, st.remainingTenths);
+          return `<option value="${p.id}">${escapeHtml(p.name)} (quedan ${fmtNum(fromTenths(rem))} mg)</option>`;
+        }).join("");
+        if (prevVal && state.pens.some((p) => p.id === prevVal)) {
+          selectPen.value = prevVal;
+        } else if (state.pens.length) {
+          selectPen.value = state.pens[state.pens.length - 1].id;
+        }
+      }
+
+      function renderTable() {
+        const sorted = getSortedInjections();
+        const tbody = document.getElementById("historyBody");
+        document.getElementById("tableCount").textContent = `${sorted.length} registros`;
+
+        if (!sorted.length) {
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:20px;">No hay inyecciones registradas todavía.</td></tr>`;
+          return;
+        }
+
+        const firstWeight = sorted[0].weightTenths;
+        tbody.innerHTML = sorted.map((inj, idx) => {
+          const dKey = doseKey(inj.doseTenths);
+          const style = DOSE_STYLES[dKey] || { badgeBg: "#e2e8f0", badgeText: "#334155", label: `${fmtNum(fromTenths(inj.doseTenths))} mg` };
+          const prevWeight = idx > 0 ? sorted[idx - 1].weightTenths : null;
+          const deltaWeek = prevWeight !== null ? inj.weightTenths - prevWeight : null;
+          const deltaTotal = inj.weightTenths - firstWeight;
+          const pen = state.pens.find((p) => p.id === inj.penId);
+
+          const fmtDelta = (val) => {
+            if (val === null) return `<span class="delta-zero">—</span>`;
+            const cls = val < 0 ? "delta-neg" : (val > 0 ? "delta-pos" : "delta-zero");
+            const sign = val > 0 ? "+" : "";
+            return `<span class="${cls}">${sign}${fmtNum(fromTenths(val))} kg</span>`;
+          };
+
+          const orderLabel = `MJ #${String(inj.order).padStart(3, "0")}`;
+          const goldenTag = inj.golden ? ` <span class="badge badge-warn">Dorada</span>` : "";
+
+          return `
+            <tr>
+              <td><strong>${orderLabel}</strong></td>
+              <td>${formatDateES(inj.date)}</td>
+              <td>
+                <span class="badge" style="background:${style.badgeBg};color:${style.badgeText}">
+                  ${style.label}
+                </span>${goldenTag}
+              </td>
+              <td class="num"><strong>${fmtNum(fromTenths(inj.weightTenths))}</strong></td>
+              <td class="num">${fmtDelta(deltaWeek)}</td>
+              <td class="num">${idx === 0 ? `<span class="delta-zero">Inicio</span>` : fmtDelta(deltaTotal)}</td>
+              <td>${pen ? escapeHtml(pen.name) : "—"}</td>
+              <td>${escapeHtml(inj.note || "")}</td>
+              <td class="num">
+                <button class="btn-sm" data-action="edit" data-id="${inj.id}">Editar</button>
+                <button class="btn-sm btn-danger" data-action="delete" data-id="${inj.id}">Borrar</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderChart() {
+        const canvas = document.getElementById("weightChart");
+        const ctx = canvas.getContext("2d");
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const width = Math.max(280, Math.floor(rect.width));
+        const height = Math.max(240, Math.floor(rect.height));
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        const sorted = getSortedInjections();
+        const legendEl = document.getElementById("chartLegend");
+
+        if (!sorted.length) {
+          ctx.fillStyle = "#64748b";
+          ctx.font = "14px -apple-system, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Importa tu archivo JSON o añade un registro para ver la gráfica.", width / 2, height / 2);
+          legendEl.innerHTML = "";
+          plottedPoints = [];
+          return;
+        }
+
+        const seenDoses = [...new Set(sorted.map((i) => doseKey(i.doseTenths)))].sort((a, b) => Number(a) - Number(b));
+        legendEl.innerHTML = seenDoses.map((dk) => {
+          const st = DOSE_STYLES[dk] || { bg: "rgba(100,116,139,0.15)", label: `${dk} mg` };
+          return `<span class="legend-item"><span class="legend-swatch" style="background:${st.bg}"></span>${st.label}</span>`;
+        }).join("");
+
+        const pad = { top: 28, right: 20, bottom: 44, left: 48 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        const times = sorted.map((i) => parseISODate(i.date).getTime());
+        const minT = times[0];
+        const dayMs = 86400000;
+        const maxT = times.length === 1 ? minT + 7 * dayMs : times[times.length - 1] + 4 * dayMs;
+        const spanT = Math.max(dayMs, maxT - minT);
+
+        const weights = sorted.map((i) => fromTenths(i.weightTenths));
+        const rawMinW = Math.min(...weights);
+        const rawMaxW = Math.max(...weights);
+        const minW = Math.floor(rawMinW - 1);
+        const maxW = Math.ceil(rawMaxW + 1);
+        const spanW = Math.max(2, maxW - minW);
+
+        const xOf = (t) => pad.left + ((t - minT) / spanT) * plotW;
+        const yOf = (w) => pad.top + ((maxW - w) / spanW) * plotH;
+
+        const segments = [];
+        for (let i = 0; i < sorted.length; i++) {
+          const dk = doseKey(sorted[i].doseTenths);
+          const startX = i === 0 ? pad.left : xOf(times[i]);
+          if (!segments.length || segments[segments.length - 1].doseKey !== dk) {
+            if (segments.length) segments[segments.length - 1].endX = startX;
+            segments.push({ doseKey: dk, startX, endX: pad.left + plotW });
+          }
+        }
+
+        segments.forEach((seg) => {
+          const st = DOSE_STYLES[seg.doseKey] || { bg: "rgba(100,116,139,0.12)", badgeText: "#334155", label: `${seg.doseKey} mg` };
+          ctx.fillStyle = st.bg;
+          ctx.fillRect(seg.startX, pad.top, Math.max(0, seg.endX - seg.startX), plotH);
+
+          if (seg.startX > pad.left + 1) {
+            ctx.save();
+            ctx.strokeStyle = "rgba(15, 23, 42, 0.22)";
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(seg.startX, pad.top);
+            ctx.lineTo(seg.startX, pad.top + plotH);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          const bandW = seg.endX - seg.startX;
+          if (bandW >= 38) {
+            ctx.fillStyle = st.badgeText;
+            ctx.font = "600 11px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+            ctx.textAlign = "left";
+            ctx.fillText(st.label, seg.startX + 6, pad.top + 15);
+          }
+        });
+
+        const ySteps = Math.min(8, Math.max(4, Math.round(spanW)));
+        ctx.font = "11px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+
+        for (let s = 0; s <= ySteps; s++) {
+          const val = minW + (spanW * s) / ySteps;
+          const y = yOf(val);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+
+          ctx.fillStyle = "#64748b";
+          ctx.fillText(`${fmtNum(val, 1)}`, pad.left - 6, y);
+        }
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+
+        const maxLabels = Math.max(2, Math.floor(plotW / 60));
+        const labelStep = Math.max(1, Math.ceil(sorted.length / maxLabels));
+
+        sorted.forEach((inj, idx) => {
+          if (idx % labelStep === 0 || idx === sorted.length - 1) {
+            const x = xOf(times[idx]);
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+            ctx.beginPath();
+            ctx.moveTo(x, pad.top + plotH);
+            ctx.lineTo(x, pad.top + plotH + 5);
+            ctx.stroke();
+            ctx.fillText(formatDateShort(inj.date), x, pad.top + plotH + 8);
+          }
+        });
+
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2.4;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        sorted.forEach((inj, idx) => {
+          const x = xOf(times[idx]);
+          const y = yOf(fromTenths(inj.weightTenths));
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        plottedPoints = [];
+        const firstWeight = sorted[0].weightTenths;
+
+        sorted.forEach((inj, idx) => {
+          const x = xOf(times[idx]);
+          const w = fromTenths(inj.weightTenths);
+          const y = yOf(w);
+          const dk = doseKey(inj.doseTenths);
+          const st = DOSE_STYLES[dk] || { badgeText: "#1e40af" };
+
+          ctx.beginPath();
+          ctx.arc(x, y, 5.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = st.badgeText;
+          ctx.stroke();
+
+          if (sorted.length <= 16) {
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "bottom";
+            ctx.fillText(fmtNum(w, 1), x, y - 8);
+          }
+
+          plottedPoints.push({
+            x, y, inj,
+            deltaWeek: idx > 0 ? inj.weightTenths - sorted[idx - 1].weightTenths : null,
+            deltaTotal: inj.weightTenths - firstWeight
+          });
+        });
+      }
+
+      function setupChartHover() {
+        const canvas = document.getElementById("weightChart");
+        const tooltip = document.getElementById("chartTooltip");
+
+        function inspectPoint(clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          const mx = clientX - rect.left;
+          const my = clientY - rect.top;
+
+          let closest = null;
+          let minDist = 30;
+          for (const pt of plottedPoints) {
+            const d = Math.hypot(pt.x - mx, pt.y - my);
+            if (d < minDist) {
+              minDist = d;
+              closest = pt;
+            }
+          }
+
+          if (!closest) {
+            tooltip.style.display = "none";
+            return;
+          }
+
+          const { inj, deltaWeek, deltaTotal } = closest;
+          const pen = state.pens.find((p) => p.id === inj.penId);
+          const fmtSigned = (t) => `${t > 0 ? "+" : ""}${fmtNum(fromTenths(t))} kg`;
+
+          tooltip.innerHTML = `
+            <div><strong>MJ #${String(inj.order).padStart(3, "0")}</strong> · ${formatDateES(inj.date)}</div>
+            <div>Peso: <strong>${fmtNum(fromTenths(inj.weightTenths))} kg</strong></div>
+            <div>Dosis: <strong>${fmtNum(fromTenths(inj.doseTenths))} mg</strong>${inj.golden ? " (Dorada)" : ""}</div>
+            ${deltaWeek !== null ? `<div>Δ semanal: ${fmtSigned(deltaWeek)}</div>` : ""}
+            <div>Δ acumulado: ${fmtSigned(deltaTotal)}</div>
+            <div>Pluma: ${pen ? escapeHtml(pen.name) : "—"}</div>
+          `;
+
+          tooltip.style.display = "block";
+          const tipW = tooltip.offsetWidth;
+          const tipH = tooltip.offsetHeight;
+          let left = closest.x + 12;
+          if (left + tipW > rect.width - 6) left = Math.max(6, closest.x - tipW - 12);
+          let top = closest.y - tipH / 2;
+          if (top < 6) top = 6;
+          if (top + tipH > rect.height - 6) top = rect.height - tipH - 6;
+
+          tooltip.style.left = `${left}px`;
+          tooltip.style.top = `${top}px`;
+        }
+
+        canvas.addEventListener("mousemove", (e) => inspectPoint(e.clientX, e.clientY));
+        canvas.addEventListener("mouseleave", () => { tooltip.style.display = "none"; });
+        canvas.addEventListener("touchstart", (e) => {
+          if (e.touches && e.touches.length) {
+            inspectPoint(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+      }
+
+      function populateFormDefaults() {
+        const sorted = getSortedInjections();
+        document.getElementById("editId").value = "";
+        document.getElementById("formTitle").textContent = "Registrar nueva inyección";
+        document.getElementById("btnSubmit").textContent = "Guardar inyección";
+        document.getElementById("btnCancelEdit").style.display = "none";
+        document.getElementById("formError").style.display = "none";
+
+        if (sorted.length) {
+          const last = sorted[sorted.length - 1];
+          const maxOrder = Math.max(...sorted.map((i) => i.order));
+          document.getElementById("inputOrder").value = maxOrder + 1;
+          document.getElementById("inputDate").value = addDaysISO(last.date, 7);
+          document.getElementById("inputDose").value = doseKey(last.doseTenths);
+          document.getElementById("inputWeight").value = "";
+          document.getElementById("inputPen").value = last.penId;
+        } else {
+          document.getElementById("inputOrder").value = 1;
+          document.getElementById("inputDate").value = new Date().toISOString().slice(0, 10);
+          document.getElementById("inputDose").value = "2.5";
+          document.getElementById("inputWeight").value = "";
+        }
+        document.getElementById("inputNote").value = "";
+        document.getElementById("inputGolden").checked = false;
+      }
+
+      function showError(msg) {
+        const el = document.getElementById("formError");
+        el.textContent = msg;
+        el.style.display = "block";
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderAll() {
+        renderKPIs();
+        renderPens();
+        renderTable();
+        renderChart();
+      }
+
+      document.getElementById("injectionForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        document.getElementById("formError").style.display = "none";
+
+        const editId = document.getElementById("editId").value;
+        const order = parseInt(document.getElementById("inputOrder").value, 10);
+        const date = document.getElementById("inputDate").value;
+        const weightVal = parseFloat(document.getElementById("inputWeight").value);
+        const doseVal = parseFloat(document.getElementById("inputDose").value);
+        const penId = document.getElementById("inputPen").value;
+        const note = document.getElementById("inputNote").value.trim();
+        const golden = document.getElementById("inputGolden").checked;
+
+        if (!Number.isInteger(order) || order < 1) return showError("Introduce un número de orden válido.");
+        if (!date) return showError("Selecciona una fecha válida.");
+        if (isNaN(weightVal) || weightVal < 30 || weightVal > 250) return showError("Introduce un peso válido entre 30 y 250 kg.");
+        if (isNaN(doseVal) || doseVal <= 0) return showError("Selecciona una dosis válida.");
+
+        const doseTenths = toTenths(doseVal);
+        const weightTenths = toTenths(weightVal);
+        const pen = state.pens.find((p) => p.id === penId);
+        if (!pen) return showError("Selecciona una pluma válida.");
+
+        if (!golden) {
+          const existingUsed = state.injections
+            .filter((i) => i.penId === penId && !i.golden && i.id !== editId)
+            .reduce((acc, i) => acc + i.doseTenths, 0);
+          if (existingUsed + doseTenths > pen.capacityTenths) {
+            return showError(
+              `Esta dosis supera los ${fmtNum(fromTenths(pen.capacityTenths))} mg nominales de "${pen.name}" ` +
+              `(quedan ${fmtNum(fromTenths(Math.max(0, pen.capacityTenths - existingUsed)))} mg). ` +
+              `Añade una pluma nueva o marca "dosis dorada".`
+            );
+          }
+        }
+
+        if (editId) {
+          const idx = state.injections.findIndex((i) => i.id === editId);
+          if (idx !== -1) {
+            state.injections[idx] = { id: editId, order, date, weightTenths, doseTenths, penId, golden, note };
+          }
+        } else {
+          state.injections.push({
+            id: "inj-" + Date.now(),
+            order, date, weightTenths, doseTenths, penId, golden, note
+          });
+        }
+
+        saveState();
+        renderAll();
+        populateFormDefaults();
+      });
+
+      document.getElementById("btnCancelEdit").addEventListener("click", populateFormDefaults);
+
+      document.getElementById("historyBody").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+
+        if (action === "delete") {
+          const inj = state.injections.find((i) => i.id === id);
+          if (!inj) return;
+          if (!confirm(`¿Eliminar el registro MJ #${String(inj.order).padStart(3, "0")} (${formatDateES(inj.date)})?`)) return;
+          state.injections = state.injections.filter((i) => i.id !== id);
+          saveState();
+          renderAll();
+          populateFormDefaults();
+        } else if (action === "edit") {
+          const inj = state.injections.find((i) => i.id === id);
+          if (!inj) return;
+          document.getElementById("editId").value = inj.id;
+          document.getElementById("inputOrder").value = inj.order;
+          document.getElementById("inputDate").value = inj.date;
+          document.getElementById("inputWeight").value = fromTenths(inj.weightTenths).toFixed(1);
+          document.getElementById("inputDose").value = doseKey(inj.doseTenths);
+          document.getElementById("inputPen").value = inj.penId;
+          document.getElementById("inputNote").value = inj.note || "";
+          document.getElementById("inputGolden").checked = Boolean(inj.golden);
+          document.getElementById("formTitle").textContent = `Editando MJ #${String(inj.order).padStart(3, "0")}`;
+          document.getElementById("btnSubmit").textContent = "Actualizar registro";
+          document.getElementById("btnCancelEdit").style.display = "inline-block";
+          document.getElementById("formError").style.display = "none";
+          document.getElementById("inputWeight").focus();
+        }
+      });
+
+      document.getElementById("btnAddPen").addEventListener("click", () => {
+        const nameInput = document.getElementById("newPenName");
+        const capInput = document.getElementById("newPenCapacity");
+        const capVal = parseFloat(capInput.value);
+        if (isNaN(capVal) || capVal <= 0) {
+          alert("Introduce una capacidad válida en mg.");
+          return;
+        }
+        const name = nameInput.value.trim() || `Pluma #${state.pens.length + 1} (${fmtNum(capVal, 0)} mg)`;
+        const newPen = { id: "pen-" + Date.now(), name, capacityTenths: toTenths(capVal) };
+        state.pens.push(newPen);
+        saveState();
+        nameInput.value = "";
+        renderAll();
+        document.getElementById("inputPen").value = newPen.id;
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `mounjaro-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("btnImportJson").addEventListener("click", () => {
+        document.getElementById("fileImport").click();
+      });
+
+      document.getElementById("fileImport").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || !Array.isArray(parsed.pens) || !Array.isArray(parsed.injections)) {
+              throw new Error("Formato no válido");
+            }
+            state = parsed;
+            saveState();
+            renderAll();
+            populateFormDefaults();
+          } catch (err) {
+            alert("No se pudo importar el archivo JSON: formato incorrecto.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        const sorted = getSortedInjections();
+        const rows = [["Orden", "Fecha", "Dosis_mg", "Peso_kg", "Pluma", "Dorada", "Nota"]];
+        sorted.forEach((inj) => {
+          const pen = state.pens.find((p) => p.id === inj.penId);
+          rows.push([
+            `MJ #${String(inj.order).padStart(3, "0")}`,
+            inj.date,
+            fromTenths(inj.doseTenths).toFixed(1),
+            fromTenths(inj.weightTenths).toFixed(1),
+            pen ? pen.name : "",
+            inj.golden ? "SI" : "NO",
+            inj.note || ""
+          ]);
+        });
+        const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `mounjaro-historial-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        if (!confirm("¿Vaciar todos los registros locales de este dispositivo?")) return;
+        state = clone(EMPTY_STATE);
+        saveState();
+        renderAll();
+        populateFormDefaults();
+      });
+
+      window.addEventListener("resize", renderChart);
+
+      setupChartHover();
+      renderAll();
+      populateFormDefaults();
+    })();
+  </script>
+</body>
+</html>
